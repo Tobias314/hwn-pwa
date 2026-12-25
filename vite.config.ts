@@ -1,0 +1,42 @@
+import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export default defineConfig({
+  base: './', // works from any sub-path, e.g. GitHub Pages
+  plugins: [
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: 'script-defer', // plain registration: never reloads the page mid-hike
+      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'Harzer Wandernadel – Stamp Map',
+        short_name: 'Wandernadel',
+        description: 'Collect the 222 stamps of the Harzer Wandernadel and plan hikes between them.',
+        lang: 'en',
+        display: 'standalone',
+        theme_color: '#1f4d36',
+        background_color: '#f6f4ec',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        runtimeCaching: [
+          {
+            // Only tiles that were actually viewed; both providers forbid bulk downloads.
+            urlPattern: /^https:\/\/([abc]\.)?tile\.(opentopomap|openstreetmap)\.org\//,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'map-tiles',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 4000, maxAgeSeconds: 60 * 24 * 3600, purgeOnQuotaError: true },
+            },
+          },
+        ],
+      },
+    }),
+  ],
+})

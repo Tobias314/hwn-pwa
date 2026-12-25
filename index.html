@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f4d36" />
+    <meta name="description" content="Collect the 222 stamps of the Harzer Wandernadel and plan hikes between them." />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>Harzer Wandernadel</title>
+  </head>
+  <body>
+    <header id="bar">
+      <div id="score" role="status"></div>
+      <div id="filter" class="segments" role="group" aria-label="Show on map"></div>
+      <button id="open-list" class="plain">List</button>
+    </header>
+    <main id="map" aria-label="Map of stamp locations"></main>
+    <div id="tools">
+      <button id="locate" aria-label="Show my location" title="Show my location" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="6" /><path d="M12 1v5M12 18v5M1 12h5M18 12h5" />
+        </svg>
+      </button>
+    </div>
+    <section id="panel" aria-label="Selection and route"></section>
+    <div id="toast" role="alert" popover="manual"></div>
+    <dialog id="list" aria-label="All stamps">
+      <div class="list-head">
+        <input id="search" type="search" placeholder="Search by name or number" aria-label="Search stamps" />
+        <button id="close-list" class="plain">Done</button>
+      </div>
+      <ul id="rows"></ul>
+      <div class="list-foot">
+        <button id="backup" class="plain">Save backup</button>
+        <button id="restore" class="plain">Restore backup</button>
+        <input id="restore-file" type="file" accept="application/json,.json" hidden />
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
