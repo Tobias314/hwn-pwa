@@ -9,10 +9,10 @@ export default defineConfig({
       injectRegister: 'script-defer', // plain registration: never reloads the page mid-hike
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Harzer Wandernadel – Stamp Map',
+        name: 'Harzer Wandernadel',
         short_name: 'Wandernadel',
-        description: 'Collect the 222 stamps of the Harzer Wandernadel and plan hikes between them.',
-        lang: 'en',
+        description: 'Die 222 Stempel der Harzer Wandernadel sammeln und Wanderungen planen.',
+        lang: 'de',
         display: 'standalone',
         theme_color: '#1f4d36',
         background_color: '#f6f4ec',

@@ -15,6 +15,8 @@ installation over **HTTPS** (`localhost` is exempt).
 
 ## How it works
 
+- **Languages**: German and English (`src/i18n.ts`). The app follows the browser language; the choice at the bottom
+  of the list overrides it.
 - **Data**: stamp positions come from OpenStreetMap (ODbL) and are bundled. Stamp 69 has a summer and a winter
   position. Special stamps (Sonderstempel) are not included.
 - **Routes**: walking routes come from the public [BRouter](https://brouter.de) server, which receives the

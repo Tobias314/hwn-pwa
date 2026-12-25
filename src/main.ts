@@ -4,6 +4,7 @@ import './style.css'
 import { distance, hikingHours, type LatLon } from './geo'
 import { RoutingError, type Profile } from './brouter'
 import { locateOnRoute, planRoute, reverseRoute, rotateLoop, toGpx, type Route, type Stop } from './route'
+import { lang, setLang, t, type Lang } from './i18n'
 import { load, parseBackup, save, stampById, stamps, TOTAL, type Stamp } from './store'
 
 const MAX_STOPS = 15
@@ -58,7 +59,8 @@ function segments<T extends string>(label: string, options: [T, string][], value
   )
 }
 
-const km = (m: number) => (m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`)
+const decimal = (n: number) => n.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const km = (m: number) => (m < 950 ? `${Math.round(m / 10) * 10} m` : `${decimal(m / 1000)} km`)
 function duration(hours: number) {
   const min = Math.round((hours * 60) / 5) * 5
   return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`
@@ -66,13 +68,13 @@ function duration(hours: number) {
 
 let toastTimer = 0
 function toast(text: string) {
-  const t = $('toast')
+  const box = $('toast')
   // Reopening moves it to the top layer, above the list dialog.
-  t.hidePopover()
-  t.showPopover()
-  t.textContent = text
+  box.hidePopover()
+  box.showPopover()
+  box.textContent = text
   clearTimeout(toastTimer)
-  toastTimer = window.setTimeout(() => t.hidePopover(), 5000)
+  toastTimer = window.setTimeout(() => box.hidePopover(), 5000)
 }
 
 function download(name: string, type: string, content: string) {
@@ -84,19 +86,18 @@ function download(name: string, type: string, content: string) {
 const isCollected = (s: Stamp) => String(s.num) in saved.collected
 const stopName = (s: Stop) => {
   const stamp = s.id && stampById.get(s.id)
-  return stamp ? `${stamp.num} ${stamp.name}` : 'Start'
+  return stamp ? `${stamp.num} ${stamp.name}` : t.start
 }
 const isShown = (s: Stamp) => filter === 'all' || (filter === 'collected') === isCollected(s)
 
 function persist() {
-  if (!save(saved)) toast('Your browser refused to store this. Changes will be lost when you close the app.')
+  if (!save(saved)) toast(t.notStored)
 }
 
 // ---------- map ----------
 
 const map = L.map('map', { zoomControl: false, maxZoom: 18 })
 map.attributionControl.setPrefix(false).setPosition('topright')
-if (matchMedia('(pointer: fine)').matches) L.control.zoom({ position: 'topright' }).addTo(map)
 
 const osm = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
@@ -110,7 +111,16 @@ const standard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   crossOrigin: true,
   attribution: `${osm} | Routes: <a href="https://brouter.de">BRouter</a>`,
 })
-L.control.layers({ 'Hiking map': topo, 'Standard map': standard }, {}, { position: 'topright' }).addTo(map)
+
+let controls: L.Control[] = []
+function renderMapControls() {
+  controls.forEach((c) => c.remove())
+  controls = [L.control.layers({ [t.hikingMap]: topo, [t.standardMap]: standard }, {}, { position: 'topright' })]
+  if (matchMedia('(pointer: fine)').matches) {
+    controls.unshift(L.control.zoom({ position: 'topright', zoomInTitle: t.zoomIn, zoomOutTitle: t.zoomOut }))
+  }
+  controls.forEach((c) => c.addTo(map))
+}
 
 const routeCasing = L.polyline([], { color: '#fff', weight: 9, opacity: 0.9, interactive: false }).addTo(map)
 const routeLine = L.polyline([], { color: '#b3126b', weight: 5, interactive: false }).addTo(map)
@@ -147,7 +157,7 @@ function paintMarker(s: Stamp) {
   node.classList.toggle('collected', isCollected(s))
   node.classList.toggle('selected', on || order >= 0)
   node.dataset.order = order >= 0 ? String(order + 1) : ''
-  node.setAttribute('aria-label', `${s.num} ${s.name}, ${isCollected(s) ? 'collected' : 'not collected'}${on ? ', selected' : ''}`)
+  node.setAttribute('aria-label', t.markerLabel(`${s.num} ${s.name}`, isCollected(s), on))
   markers.get(s.id)!.setZIndexOffset(on || order >= 0 ? 400 : 0)
 }
 
@@ -195,7 +205,7 @@ map.on('click', (e) => {
 // ---------- actions ----------
 
 function toggleSelect(s: Stamp) {
-  if (saved.following) return toast(`${s.num} ${s.name}${isCollected(s) ? ' (collected)' : ''}`)
+  if (saved.following) return toast(`${s.num} ${s.name}${isCollected(s) ? ` (${t.collected})` : ''}`)
   if (!selected.delete(s.id)) selected.add(s.id)
   render()
 }
@@ -235,7 +245,7 @@ async function pickStart(mode: StartMode) {
     } catch {
       if (startMode !== 'me') return
       startMode = 'any'
-      toast('Your location is not available. Pick the start on the map instead.')
+      toast(t.noLocationPick)
       render()
     }
   } else if (mode === 'any' && saved.route) {
@@ -245,7 +255,7 @@ async function pickStart(mode: StartMode) {
 
 async function plan() {
   if (selected.size + (startPoint ? 1 : 0) < 2) return render()
-  if (selected.size > MAX_STOPS) return toast(`Routes can have up to ${MAX_STOPS} stamps.`)
+  if (selected.size > MAX_STOPS) return toast(t.tooMany(MAX_STOPS))
   planning?.abort()
   const run = (planning = new AbortController())
   legsLoaded = 0
@@ -270,7 +280,7 @@ async function plan() {
     run.abort() // stop the sibling request, too
     planning = null
     if (!(e instanceof RoutingError)) console.error(e)
-    toast(e instanceof RoutingError ? e.message : 'Something went wrong while planning the route.')
+    toast(e instanceof RoutingError ? t[e.reason] : t.planFailed)
     render()
   }
 }
@@ -314,7 +324,7 @@ let centerOnFix = false
 
 function startLocating() {
   if (watchId !== null) return
-  if (!('geolocation' in navigator)) return toast('This device does not provide a location.')
+  if (!('geolocation' in navigator)) return toast(t.noGeolocation)
   watchId = navigator.geolocation.watchPosition(
     ({ coords }) => {
       me = { lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy }
@@ -323,9 +333,9 @@ function startLocating() {
     (e) => {
       if (e.code === e.PERMISSION_DENIED) {
         stopLocating()
-        toast('Location access is blocked. Allow it in your browser settings.')
+        toast(t.locationBlocked)
       } else if (!me) {
-        toast('Still waiting for a location signal.')
+        toast(t.noSignal)
       }
     },
     { enableHighAccuracy: true, maximumAge: 5000, timeout: 30_000 },
@@ -401,17 +411,17 @@ function routeStats(r: Route) {
 const collectToggle = (s: Stamp) =>
   el('button', {
     className: 'check',
-    textContent: isCollected(s) ? 'Collected' : 'Not collected',
+    textContent: isCollected(s) ? t.collected : t.notCollected,
     onclick: () => setCollected([s.id], !isCollected(s)),
-    attrs: { 'aria-pressed': String(isCollected(s)), 'aria-label': `${s.num} ${s.name}: collected` },
+    attrs: { 'aria-pressed': String(isCollected(s)), 'aria-label': t.collectedState(`${s.num} ${s.name}`) },
   })
 
 function startPicker() {
   return el(
     'div',
     { className: 'option' },
-    el('span', { textContent: 'Start' }),
-    segments('Start', [['any', round ? 'Anywhere' : 'Best stamp'], ['me', 'My location'], ['map', 'Pick on map']], startMode, (m) => void pickStart(m)),
+    el('span', { textContent: t.start }),
+    segments(t.start, [['any', round ? t.startAnywhere : t.startBest], ['me', t.startMe], ['map', t.startMap]], startMode, (m) => void pickStart(m)),
   )
 }
 
@@ -421,24 +431,24 @@ function followPanel(r: Route): Child[] {
   const target = next?.at ?? r.length
   const arrived = !next && saved.progress > 1 && r.length - saved.progress < 40
   return [
-    !me && el('p', { textContent: 'Waiting for your location…' }),
-    me && offRoute > OFF_ROUTE + me.accuracy && el('p', { className: 'warn', textContent: `You are ${km(offRoute)} away from the route.` }),
+    !me && el('p', { textContent: t.waiting }),
+    me && offRoute > OFF_ROUTE + me.accuracy && el('p', { className: 'warn', textContent: t.offRoute(km(offRoute)) }),
     arrived
-      ? el('h2', { textContent: 'You have reached the end of the route' })
+      ? el('h2', { textContent: t.arrived })
       : el(
           'div',
           { className: 'next' },
           el('strong', { textContent: km(target - saved.progress) }),
-          el('span', { textContent: `to ${next ? stopName(next) : r.round ? 'the start, closing the loop' : 'the end'}` }),
+          el('span', { textContent: next ? t.toStop(stopName(next)) : r.round ? t.toLoopEnd : t.toEnd }),
         ),
-    el('p', { className: 'quiet', textContent: `${km(r.length - saved.progress)} of ${km(r.length)} left` }),
-    near && button(`Mark ${near.num} ${near.name} as collected`, () => setCollected([near.id], true), 'primary wide'),
+    el('p', { className: 'quiet', textContent: t.left(km(r.length - saved.progress), km(r.length)) }),
+    near && button(t.markNear(`${near.num} ${near.name}`), () => setCollected([near.id], true), 'primary wide'),
     el(
       'div',
       { className: 'actions' },
-      !followMap && button('Center on me', () => { followMap = true; onPosition(); renderPanel() }, 'primary'),
-      button('Whole route', () => { followMap = false; map.fitBounds(routeLine.getBounds(), mapPadding()); renderPanel() }),
-      button('Stop following', stopFollowing),
+      !followMap && button(t.centerOnMe, () => { followMap = true; onPosition(); renderPanel() }, 'primary'),
+      button(t.wholeRoute, () => { followMap = false; map.fitBounds(routeLine.getBounds(), mapPadding()); renderPanel() }),
+      button(t.stopFollowing, stopFollowing),
     ),
   ]
 }
@@ -448,24 +458,24 @@ function routePanel(r: Route): Child[] {
   const changed = selected.size !== inRoute.length || inRoute.some((id) => !selected.has(id))
   const canUpdate = selected.size + (startPoint ? 1 : 0) >= 2
   return [
-    el('h2', { textContent: r.round ? 'Round trip' : 'One-way hike' }),
+    el('h2', { textContent: r.round ? t.roundTrip : t.oneWayHike }),
     routeStats(r),
     changed
-      ? button(`Update route to ${selected.size} selected`, () => void plan(), 'primary wide', !canUpdate)
-      : button('Follow this route', startFollowing, 'primary wide'),
-    pickingStart && el('p', { className: 'hint', textContent: 'Tap the map where you want to start, for example a car park.' }),
+      ? button(t.updateRoute(selected.size), () => void plan(), 'primary wide', !canUpdate)
+      : button(t.follow, startFollowing, 'primary wide'),
+    pickingStart && el('p', { className: 'hint', textContent: t.pickHint }),
     el(
       'div',
       { className: 'option' },
-      el('span', { textContent: 'Trip' }),
-      segments('Trip', [['round', 'Round trip'], ['way', 'One way']], round ? 'round' : 'way', (v) => { round = v === 'round'; void plan() }),
+      el('span', { textContent: t.trip }),
+      segments(t.trip, [['round', t.roundTrip], ['way', t.oneWay]], round ? 'round' : 'way', (v) => { round = v === 'round'; void plan() }),
     ),
     startPicker(),
     el(
       'div',
       { className: 'option' },
-      el('span', { textContent: 'Paths' }),
-      segments<Profile>('Paths', [['hiking-mountain', 'Prefer trails'], ['shortest', 'Shortest']], profile, (v) => { profile = v; void plan() }),
+      el('span', { textContent: t.paths }),
+      segments<Profile>(t.paths, [['hiking-mountain', t.preferTrails], ['shortest', t.shortest]], profile, (v) => { profile = v; void plan() }),
     ),
     el(
       'ol',
@@ -481,13 +491,13 @@ function routePanel(r: Route): Child[] {
         )
       }),
     ),
-    !r.optimal && el('p', { className: 'quiet', textContent: 'With this many stamps, a slightly shorter order may exist.' }),
+    !r.optimal && el('p', { className: 'quiet', textContent: t.maybeShorter }),
     el(
       'div',
       { className: 'actions' },
-      button('Reverse', () => { saved.route = reverseRoute(r); persist(); render() }),
-      button('Export GPX', () => download('harz-hike.gpx', 'application/gpx+xml', toGpx(r, `Harz hike ${km(r.length)}`, stopName))),
-      button('Discard route', closeRoute),
+      button(t.reverse, () => { saved.route = reverseRoute(r); persist(); render() }),
+      button(t.exportGpx, () => download(t.gpxFile, 'application/gpx+xml', toGpx(r, t.gpxName(km(r.length)), stopName))),
+      button(t.discard, closeRoute),
     ),
   ]
 }
@@ -498,29 +508,29 @@ function selectionPanel(): Child[] {
   const enough = chosen.length + (startPoint ? 1 : 0) >= 2
   const date = single && saved.collected[single.num]
   return [
-    el('h2', { textContent: single ? `${single.num} ${single.name}` : `${chosen.length} stamps selected` }),
+    el('h2', { textContent: single ? `${single.num} ${single.name}` : t.nSelected(chosen.length) }),
     single && el(
       'p',
       { className: 'quiet' },
-      date ? `Collected on ${new Date(date).toLocaleDateString()}. ` : 'Not collected yet. ',
-      single.url && el('a', { href: single.url, target: '_blank', rel: 'noopener', textContent: 'About this stamp' }),
+      date ? t.collectedOn(new Date(date).toLocaleDateString(lang === 'de' ? 'de' : undefined)) : t.notYet,
+      single.url && el('a', { href: single.url, target: '_blank', rel: 'noopener', textContent: t.about }),
     ),
     !single && el(
       'div',
       { className: 'chips' },
       ...chosen.map((s) =>
-        el('button', { className: isCollected(s) ? 'chip done' : 'chip', textContent: `${s.num} ${s.name} ×`, onclick: () => toggleSelect(s), attrs: { 'aria-label': `Remove ${s.num} ${s.name} from selection` } }),
+        el('button', { className: isCollected(s) ? 'chip done' : 'chip', textContent: `${s.num} ${s.name} ×`, onclick: () => toggleSelect(s), attrs: { 'aria-label': t.removeFromSelection(`${s.num} ${s.name}`) } }),
       ),
     ),
-    pickingStart && el('p', { className: 'hint', textContent: 'Tap the map where you want to start, for example a car park.' }),
+    pickingStart && el('p', { className: 'hint', textContent: t.pickHint }),
     startPicker(),
-    button(enough ? 'Plan route' : 'Select another stamp to plan a route', () => void plan(), 'primary wide', !enough || pickingStart),
+    button(enough ? t.planRoute : t.selectAnother, () => void plan(), 'primary wide', !enough || pickingStart),
     el(
       'div',
       { className: 'actions' },
-      chosen.some((s) => !isCollected(s)) && button('Mark collected', () => setCollected(selected, true)),
-      chosen.some(isCollected) && button('Mark not collected', () => setCollected(selected, false)),
-      button('Clear selection', () => { selected.clear(); pickingStart = false; startMode = 'any'; startPoint = null; render() }),
+      chosen.some((s) => !isCollected(s)) && button(t.markCollected, () => setCollected(selected, true)),
+      chosen.some(isCollected) && button(t.markNotCollected, () => setCollected(selected, false)),
+      button(t.clearSelection, () => { selected.clear(); pickingStart = false; startMode = 'any'; startPoint = null; render() }),
     ),
   ]
 }
@@ -533,14 +543,14 @@ function renderPanel() {
   let content: Child[]
   if (planning) {
     content = [
-      el('h2', { textContent: 'Finding the shortest route…' }),
-      el('p', { className: 'quiet', textContent: legsLoaded ? `${legsLoaded} connections checked` : 'Asking the routing server' }),
-      el('div', { className: 'actions' }, button('Cancel', cancelPlanning)),
+      el('h2', { textContent: t.finding }),
+      el('p', { className: 'quiet', textContent: legsLoaded ? t.legsChecked(legsLoaded) : t.asking }),
+      el('div', { className: 'actions' }, button(t.cancel, cancelPlanning)),
     ]
   } else if (saved.route && saved.following) content = followPanel(saved.route)
   else if (saved.route) content = routePanel(saved.route)
   else if (selected.size) content = selectionPanel()
-  else content = [el('p', { textContent: 'Tap stamps on the map to select them. Then mark them as collected or plan a hike between them.' })]
+  else content = [el('p', { textContent: t.intro })]
   panel.replaceChildren(...content.filter((c): c is Node => !!c))
   panel.scrollTop = scroll
   if (focused >= 0) panel.querySelectorAll('button')[focused]?.focus({ preventScroll: true })
@@ -550,9 +560,9 @@ function renderPanel() {
 
 function renderHeader() {
   const count = Object.keys(saved.collected).length
-  $('score').replaceChildren(el('strong', { textContent: String(count) }), ` of ${TOTAL}`)
+  $('score').replaceChildren(el('strong', { textContent: String(count) }), ` ${t.score(TOTAL)}`)
   $('filter').replaceChildren(
-    ...segments<Filter>('Show on map', [['all', 'All'], ['open', 'Open'], ['collected', 'Collected']], filter, (f) => {
+    ...segments<Filter>(t.showOnMap, [['all', t.all], ['open', t.open], ['collected', t.collected]], filter, (f) => {
       filter = f
       render()
       ;[...$('filter').children].find((b) => b.getAttribute('aria-pressed') === 'true')?.querySelector('button')?.focus()
@@ -573,7 +583,7 @@ function renderList() {
         collectToggle(s),
       ),
     ),
-    ...(hits.length ? [] : [el('li', { className: 'quiet', textContent: 'No stamps match.' })]),
+    ...(hits.length ? [] : [el('li', { className: 'quiet', textContent: t.noMatch })]),
   )
 }
 
@@ -626,14 +636,44 @@ $<HTMLInputElement>('restore-file').onchange = async (e) => {
     saved.collected = { ...restored, ...saved.collected }
     persist()
     render()
-    toast(`Restored ${Object.keys(restored).length} stamps from the backup.`)
+    toast(t.restored(Object.keys(restored).length))
   } catch {
-    toast('This file is not a Wandernadel backup.')
+    toast(t.notABackup)
   }
   input.value = ''
 }
 
+// ---------- language ----------
+
+/** Texts outside the parts that render() rebuilds. */
+function applyLanguage() {
+  document.documentElement.lang = lang
+  const label = (id: string, text: string) => $(id).setAttribute('aria-label', text)
+  $('open-list').textContent = t.list
+  $('close-list').textContent = t.done
+  $('backup').textContent = t.saveBackup
+  $('restore').textContent = t.restoreBackup
+  $<HTMLInputElement>('search').placeholder = t.searchHint
+  $('locate').title = t.showLocation
+  label('search', t.search)
+  label('locate', t.showLocation)
+  label('filter', t.showOnMap)
+  label('map', t.mapLabel)
+  label('panel', t.panelLabel)
+  label('list', t.allStamps)
+  $<HTMLSelectElement>('language').value = lang
+  renderMapControls()
+}
+
+$('language').onchange = () => {
+  setLang($<HTMLSelectElement>('language').value as Lang)
+  applyLanguage()
+  render()
+}
+
 // ---------- start ----------
+
+applyLanguage()
 
 if (saved.route) {
   const r = saved.route

@@ -7,7 +7,11 @@ export interface Leg {
   length: number
 }
 
-export class RoutingError extends Error {}
+export class RoutingError extends Error {
+  constructor(readonly reason: 'offline' | 'noAnswer' | 'busy' | 'noRoute') {
+    super(reason)
+  }
+}
 
 const cache = new Map<string, Leg>()
 const point = (p: LatLon) => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`
@@ -29,21 +33,13 @@ export async function fetchLeg(a: LatLon, b: LatLon, profile: Profile, signal: A
     res = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]) })
   } catch (e) {
     if (signal.aborted) throw e
-    throw new RoutingError(
-      navigator.onLine === false
-        ? 'You are offline. Planning a route needs a connection.'
-        : 'The routing server did not answer. Please try again in a moment.',
-    )
+    throw new RoutingError(navigator.onLine === false ? 'offline' : 'noAnswer')
   }
   if (!res.ok) {
-    throw new RoutingError(
-      res.status === 429 || res.status >= 500
-        ? 'The routing server is busy. Please try again in a moment.'
-        : 'No walking route was found between two of these points.',
-    )
+    throw new RoutingError(res.status === 429 || res.status >= 500 ? 'busy' : 'noRoute')
   }
   const feature = (await res.json().catch(() => null))?.features?.[0]
-  if (!feature) throw new RoutingError('No walking route was found between two of these points.')
+  if (!feature) throw new RoutingError('noRoute')
   let ele = 0
   const leg: Leg = {
     length: Number(feature.properties['track-length']),

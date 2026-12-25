@@ -84,6 +84,9 @@ button:disabled { opacity: 0.6; cursor: default; }
 .list-head { padding-top: calc(10px + env(safe-area-inset-top)); border-bottom: 1px solid var(--line); }
 .list-foot { padding-bottom: calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 #search { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; min-height: 44px; color: inherit; background: var(--fill); border: 1px solid var(--line); border-radius: 8px; }
+.list-foot { gap: 2px; }
+.list-foot .plain { font-size: 0.95rem; padding: 8px 6px; }
+#language { margin-left: auto; min-width: 0; font: inherit; min-height: 44px; padding: 0 8px; color: inherit; background: var(--fill); border: 1px solid var(--line); border-radius: 8px; }
 #rows { flex: 1; overflow-y: auto; margin: 0; padding: 0 14px; list-style: none; }
 #rows li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .row { flex: 1; min-width: 0; text-align: left; background: none; padding: 8px 0; }
