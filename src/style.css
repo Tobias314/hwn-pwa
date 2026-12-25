@@ -45,6 +45,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 #map { flex: 1; min-height: 0; z-index: 0; background: #dfe5d6; }
 #tools { position: relative; height: 0; z-index: 2; }
 #tools button { position: absolute; right: 12px; bottom: 12px; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; background: var(--paper); box-shadow: 0 1px 5px #0006; }
+#tools #share { bottom: 70px; }
 #tools button[aria-pressed='true'] { color: light-dark(#1668c9, #8ec1ff); }
 
 #panel {
@@ -73,7 +74,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 .check[aria-pressed='true'] { background: var(--green); color: var(--on-green); }
 
 #toast {
-  position: fixed; inset: auto; margin: 0; border: 0; left: 50%; top: calc(72px + env(safe-area-inset-top)); transform: translateX(-50%);
+  position: fixed; inset: auto; margin: 0; overflow-wrap: anywhere; border: 0; left: 50%; top: calc(72px + env(safe-area-inset-top)); transform: translateX(-50%);
   width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 8px; background: #1b241f; color: #fff; box-shadow: 0 2px 10px #0006;
 }
 

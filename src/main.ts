@@ -536,6 +536,8 @@ function selectionPanel(): Child[] {
 }
 
 function renderPanel() {
+  // Only on the main view: the map gets small once the panel grows.
+  $('share').hidden = !!planning || !!saved.route || selected.size > 0
   const panel = $('panel')
   // Rebuilding replaces the buttons, so put keyboard focus and scroll position back afterwards.
   const focused = [...panel.querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement)
@@ -623,6 +625,22 @@ $('locate').onclick = () => {
   startLocating()
   if (me) onPosition()
 }
+$('share').onclick = async () => {
+  const url = new URL('.', location.href).href // without query or hash
+  if (navigator.share) {
+    try {
+      return await navigator.share({ title: document.title, text: t.shareText, url })
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return // closed by the user
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url)
+    toast(t.linkCopied)
+  } catch {
+    toast(t.shareFailed(url))
+  }
+}
 $('backup').onclick = () =>
   download(`stempelrunde-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', JSON.stringify({ collected: saved.collected }, null, 2))
 $('restore').onclick = () => $('restore-file').click()
@@ -655,8 +673,10 @@ function applyLanguage() {
   $('restore').textContent = t.restoreBackup
   $<HTMLInputElement>('search').placeholder = t.searchHint
   $('locate').title = t.showLocation
+  $('share').title = t.share
   label('search', t.search)
   label('locate', t.showLocation)
+  label('share', t.share)
   label('filter', t.showOnMap)
   label('map', t.mapLabel)
   label('panel', t.panelLabel)
