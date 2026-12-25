@@ -114,7 +114,7 @@ export function toGpx(r: Route, name: string, stopName: (s: Stop) => string): st
   const wpts = r.stops.map((s) => `  <wpt lat="${s.lat}" lon="${s.lon}"><name>${esc(stopName(s))}</name></wpt>`)
   const pts = r.coords.map(([lat, lon, e]) => `      <trkpt lat="${lat}" lon="${lon}"><ele>${e}</ele></trkpt>`)
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Wandernadel PWA" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Stempelrunde" xmlns="http://www.topografix.com/GPX/1/1">
 ${wpts.join('\n')}
   <trk><name>${esc(name)}</name>
     <trkseg>

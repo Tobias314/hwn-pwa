@@ -1,6 +1,6 @@
-# Harzer Wandernadel PWA
+# Stempelrunde
 
-Map of the 222 numbered stamps of the Harzer Wandernadel. Select stamps, mark them as collected, and plan the
+A PWA for the Harzer Wandernadel: a map of its 222 numbered stamps. Select stamps, mark them as collected, and plan the
 shortest hike between them.
 
 **Unofficial:** this is a private hobby project. It is not affiliated with or endorsed by the organisers of the

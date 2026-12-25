@@ -624,7 +624,7 @@ $('locate').onclick = () => {
   if (me) onPosition()
 }
 $('backup').onclick = () =>
-  download(`wandernadel-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', JSON.stringify({ collected: saved.collected }, null, 2))
+  download(`stempelrunde-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', JSON.stringify({ collected: saved.collected }, null, 2))
 $('restore').onclick = () => $('restore-file').click()
 $<HTMLInputElement>('restore-file').onchange = async (e) => {
   const input = e.target as HTMLInputElement

@@ -13,8 +13,8 @@ export default defineConfig({
       injectRegister: 'script-defer', // plain registration: never reloads the page mid-hike
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Harzer Wandernadel',
-        short_name: 'Wandernadel',
+        name: 'Stempelrunde',
+        short_name: 'Stempelrunde',
         lang: 'de',
         display: 'standalone',
         theme_color: '#1f4d36',
