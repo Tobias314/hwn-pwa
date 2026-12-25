@@ -3,6 +3,9 @@
 Map of the 222 numbered stamps of the Harzer Wandernadel. Select stamps, mark them as collected, and plan the
 shortest hike between them.
 
+**Unofficial:** this is a private hobby project. It is not affiliated with or endorsed by the organisers of the
+Harzer Wandernadel. The name is used only to describe what the app is for.
+
     npm install
     npm run dev            # development
     npm test
@@ -25,6 +28,14 @@ installation over **HTTPS** (`localhost` is exempt).
   Use "Save backup" in the list to move or protect them.
 - **Offline**: the app, your stamps and the current route work offline. Map tiles are available offline only where
   you have viewed them before, because the tile providers do not allow bulk downloads.
+
+## Data licence
+
+The stamp data in `src/data/stamps.json` is derived from [OpenStreetMap](https://www.openstreetmap.org/copyright),
+© OpenStreetMap contributors, and is available under the
+[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). If you publish an adapted version
+of this data, you must credit OpenStreetMap and keep it under the ODbL. `scripts/update-stamps.mjs` shows how it was
+extracted. This licence covers the data only, not the source code.
 
 ## Deployment
 

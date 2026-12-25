@@ -662,6 +662,10 @@ function applyLanguage() {
   label('panel', t.panelLabel)
   label('list', t.allStamps)
   $<HTMLSelectElement>('language').value = lang
+  $('notice').replaceChildren(
+    `${t.unofficial} ${t.dataSource}`,
+    el('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener', textContent: t.osmCredit }),
+  )
   renderMapControls()
 }
 
