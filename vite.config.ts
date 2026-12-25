@@ -1,9 +1,13 @@
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { passwordGate } from './gate/plugin.ts'
+
+const password = process.env.SITE_PASSWORD
 
 export default defineConfig({
   base: './', // works from any sub-path, e.g. GitHub Pages
   plugins: [
+    password ? passwordGate(password) : null,
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer', // plain registration: never reloads the page mid-hike
@@ -11,7 +15,6 @@ export default defineConfig({
       manifest: {
         name: 'Harzer Wandernadel',
         short_name: 'Wandernadel',
-        description: 'Die 222 Stempel der Harzer Wandernadel sammeln und Wanderungen planen.',
         lang: 'de',
         display: 'standalone',
         theme_color: '#1f4d36',
@@ -23,7 +26,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,enc}'],
         runtimeCaching: [
           {
             // Only tiles that were actually viewed; both providers forbid bulk downloads.

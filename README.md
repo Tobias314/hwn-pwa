@@ -25,3 +25,12 @@ installation over **HTTPS** (`localhost` is exempt).
   Use "Save backup" in the list to move or protect them.
 - **Offline**: the app, your stamps and the current route work offline. Map tiles are available offline only where
   you have viewed them before, because the tile providers do not allow bulk downloads.
+
+## Deployment
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes to GitHub Pages.
+
+The published site is password protected: when `SITE_PASSWORD` is set during the build, the app is encrypted and
+`gate/index.html` asks for the password to decrypt it in the browser. A device needs it only once. The password is
+stored as the Actions secret `SITE_PASSWORD`; to change it, run `gh secret set SITE_PASSWORD` and re-run the workflow.
+Only the app icon, its name and the service worker remain readable without it.
