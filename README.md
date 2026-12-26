@@ -25,7 +25,8 @@ installation over **HTTPS** (`localhost` is exempt).
 - **Routes**: walking routes come from the public [BRouter](https://brouter.de) server, which receives the
   coordinates of the chosen points. `src/tour.ts` finds the shortest visiting order (up to 15 stamps).
 - **Storage**: collected stamps and the current route are kept in the browser's `localStorage`, per device.
-  Use "Save backup" in the list to move or protect them.
+  Use "Save backup" in the list to move or protect them. "Import list" marks stamps as collected from a pasted list of
+  their numbers (`1, 2, 17`), for example from another app.
 - **App updates**: a new version is downloaded in the background and offered in a banner; it starts only when the user
   taps "Update" or after the app has been closed completely (`src/update.ts`). The app looks for one on launch, when it
   returns to the foreground (at most hourly), and on "Check for updates" at the bottom of the list.

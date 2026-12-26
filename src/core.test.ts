@@ -3,6 +3,7 @@ import { climb, distance, hikingHours, type Coord } from './geo'
 import { findTour, solveOrder, tourLegs } from './tour'
 import { locateOnRoute, planRoute, reverseRoute, rotateLoop, toGpx, type Route } from './route'
 import stamps from './data/stamps.json'
+import { parseStampList } from './store'
 
 function random(seed: number) {
   return () => ((seed = (seed * 48271) % 2147483647) / 2147483647)
@@ -133,6 +134,16 @@ describe('planRoute', () => {
     expect(r.stops.map((s) => s.id)).toEqual(['0', '1', '2', '3'])
     expect(r.stops.at(-1)!.at).toBeCloseTo(r.length)
     expect(fetched).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('parseStampList', () => {
+  it('reads numbers with any common separator, once each', () => {
+    expect(parseStampList(' 1, 2,17,\n069; 222 3\t4\r\n2,')).toEqual({ nums: [1, 2, 17, 69, 222, 3, 4], unknown: [] })
+    expect(parseStampList(' \n')).toEqual({ nums: [], unknown: [] })
+  })
+  it('reports what is not a stamp number instead of guessing', () => {
+    expect(parseStampList('0, 5, 223, 3 May, 1-4, 1.5')).toEqual({ nums: [5], unknown: ['0', '223', '3 May', '1-4', '1.5'] })
   })
 })
 

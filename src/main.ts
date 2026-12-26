@@ -5,7 +5,7 @@ import { distance, hikingHours, type LatLon } from './geo'
 import { RoutingError, type Profile } from './brouter'
 import { locateOnRoute, planRoute, reverseRoute, rotateLoop, toGpx, type Route, type Stop } from './route'
 import { lang, setLang, t, type Lang } from './i18n'
-import { load, parseBackup, save, stampById, stamps, TOTAL, type Stamp } from './store'
+import { load, parseBackup, parseStampList, save, stampById, stamps, TOTAL, type Stamp } from './store'
 import { applyUpdate, buildTime, checkForUpdate, watchForUpdates } from './update'
 
 const MAX_STOPS = 15
@@ -662,6 +662,39 @@ $<HTMLInputElement>('restore-file').onchange = async (e) => {
   input.value = ''
 }
 
+// ---------- import ----------
+
+function readImport() {
+  const { nums, unknown } = parseStampList($<HTMLTextAreaElement>('import-text').value)
+  const fresh = nums.filter((num) => !(String(num) in saved.collected))
+  return { fresh, known: nums.length - fresh.length, unknown }
+}
+
+function renderImport() {
+  const { fresh, known, unknown } = readImport()
+  $('import-status').replaceChildren(
+    ...(fresh.length || known ? [el('span', { textContent: t.importNew(fresh.length, known) })] : []),
+    ...(unknown.length ? [el('span', { className: 'warn', textContent: t.importUnknown(unknown.join(', ')) })] : []),
+  )
+  $<HTMLButtonElement>('import-submit').disabled = !fresh.length
+}
+
+$('open-import').onclick = () => {
+  $<HTMLTextAreaElement>('import-text').value = ''
+  renderImport()
+  $<HTMLDialogElement>('import').showModal()
+  $('import-text').focus()
+}
+$('import-text').oninput = renderImport
+$('import-cancel').onclick = () => $<HTMLDialogElement>('import').close()
+$('import-form').onsubmit = (e) => {
+  e.preventDefault()
+  const { fresh } = readImport()
+  $<HTMLDialogElement>('import').close()
+  toast(t.imported(fresh.length)) // first, so that a storage problem replaces it
+  setCollected(stamps.filter((s) => fresh.includes(s.num)).map((s) => s.id), true)
+}
+
 // ---------- updates ----------
 
 let updateReady = false
@@ -713,6 +746,11 @@ function applyLanguage() {
   $('close-list').textContent = t.done
   $('backup').textContent = t.saveBackup
   $('restore').textContent = t.restoreBackup
+  $('open-import').textContent = t.importList
+  $('import-title').textContent = t.importTitle
+  $('import-hint').textContent = t.importHint
+  $('import-cancel').textContent = t.cancel
+  $('import-submit').textContent = t.importSubmit
   $<HTMLInputElement>('search').placeholder = t.searchHint
   $('locate').title = t.showLocation
   $('share').title = t.share

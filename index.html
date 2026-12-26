@@ -44,6 +44,7 @@
       <div class="list-foot">
         <button id="backup" class="plain">Save backup</button>
         <button id="restore" class="plain">Restore backup</button>
+        <button id="open-import" class="plain">Import list</button>
         <select id="language" aria-label="Language / Sprache">
           <option value="de" lang="de">Deutsch</option>
           <option value="en" lang="en">English</option>
@@ -55,6 +56,18 @@
         <button id="check-update" class="plain"></button>
       </div>
       <p id="notice" class="quiet"></p>
+    </dialog>
+    <dialog id="import" aria-labelledby="import-title">
+      <form id="import-form">
+        <h2 id="import-title"></h2>
+        <p id="import-hint" class="quiet"></p>
+        <textarea id="import-text" rows="5" aria-labelledby="import-title" aria-describedby="import-hint" placeholder="1, 2, 17, 69" autocomplete="off" spellcheck="false"></textarea>
+        <p id="import-status" role="status"></p>
+        <div class="actions">
+          <button id="import-cancel" type="button"></button>
+          <button id="import-submit" type="submit" class="primary"></button>
+        </div>
+      </form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

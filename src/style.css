@@ -94,12 +94,19 @@ button:disabled { opacity: 0.6; cursor: default; }
 #search { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; min-height: 44px; color: inherit; background: var(--fill); border: 1px solid var(--line); border-radius: 8px; }
 .list-version { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 0 14px; }
 .list-version .plain { font-size: 0.95rem; padding: 8px 6px; }
-.list-foot { gap: 2px; }
+.list-foot { flex-wrap: wrap; gap: 2px; }
 .list-foot .plain { font-size: 0.95rem; padding: 8px 6px; }
 #language { margin-left: auto; min-width: 0; font: inherit; min-height: 44px; padding: 0 8px; color: inherit; background: var(--fill); border: 1px solid var(--line); border-radius: 8px; }
 #rows { flex: 1; overflow-y: auto; margin: 0; padding: 0 14px; list-style: none; }
 #rows li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .row { flex: 1; min-width: 0; text-align: left; background: none; padding: 8px 0; }
+
+#import { width: min(480px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 16px; border: 0; border-radius: 12px; color: inherit; background: var(--paper); }
+#import::backdrop { background: #0007; }
+#import-form { display: flex; flex-direction: column; gap: 10px; }
+#import-text { width: 100%; font: inherit; padding: 8px 12px; color: inherit; background: var(--fill); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+#import-status { max-height: 7rem; overflow-y: auto; overflow-wrap: anywhere; }
+#import-status span { display: block; }
 
 /* Map markers: the box is the touch target, the span is what you see. */
 .stamp { display: grid; place-items: center; }
