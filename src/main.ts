@@ -630,7 +630,15 @@ $('locate').onclick = () => {
   startLocating()
   if (me) onPosition()
 }
-$('share').onclick = async () => {
+const menu = $<HTMLDialogElement>('menu')
+$('open-menu').onclick = () => menu.showModal()
+$('close-menu').onclick = () => menu.close()
+menu.onclick = (e) => {
+  if (e.target === menu) menu.close() // a tap beside the menu
+}
+
+$('share').onclick = $('menu-share').onclick = async () => {
+  menu.close()
   const url = new URL('.', location.href).href // without query or hash
   if (navigator.share) {
     try {
@@ -659,6 +667,7 @@ $<HTMLInputElement>('restore-file').onchange = async (e) => {
     saved.collected = { ...restored, ...saved.collected }
     persist()
     render()
+    menu.close()
     toast(t.restored(Object.keys(restored).length))
   } catch {
     toast(t.notABackup)
@@ -684,6 +693,7 @@ function renderImport() {
 }
 
 $('open-import').onclick = () => {
+  menu.close()
   $<HTMLTextAreaElement>('import-text').value = ''
   renderImport()
   $<HTMLDialogElement>('import').showModal()
@@ -714,11 +724,13 @@ function renderUpdate() {
   const check = $<HTMLButtonElement>('check-update')
   check.textContent = checkingUpdate ? t.checkingUpdate : updateReady ? t.updateNow : t.checkUpdate
   check.disabled = checkingUpdate
+  $('open-menu').classList.toggle('dot', updateReady)
+  $('open-menu').setAttribute('aria-label', updateReady ? `${t.menu}: ${t.updateReady}` : t.menu)
 }
 
 $('update-now').onclick = () => void applyUpdate()
 $('update-later').onclick = () => {
-  updateDismissed = true // until the next version or launch; the list still offers it
+  updateDismissed = true // until the next version or launch; the menu still offers it
   renderUpdate()
 }
 $('check-update').onclick = async () => {
@@ -748,6 +760,9 @@ function applyLanguage() {
   const label = (id: string, text: string) => $(id).setAttribute('aria-label', text)
   $('open-list').textContent = t.list
   $('close-list').textContent = t.done
+  $('menu-title').textContent = t.menu
+  $('menu-share').textContent = t.share
+  $('language-label').textContent = t.language
   $('backup').textContent = t.saveBackup
   $('restore').textContent = t.restoreBackup
   $('open-import').textContent = t.importList
@@ -761,6 +776,7 @@ function applyLanguage() {
   label('search', t.search)
   label('locate', t.showLocation)
   label('share', t.share)
+  label('close-menu', t.closeMenu)
   label('filter', t.showOnMap)
   label('map', t.mapLabel)
   label('panel', t.panelLabel)

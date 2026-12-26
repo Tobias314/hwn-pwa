@@ -19,8 +19,8 @@ installation over **HTTPS** (`localhost` is exempt).
 
 ## How it works
 
-- **Languages**: German and English (`src/i18n.ts`). The app follows the browser language; the choice at the bottom
-  of the list overrides it.
+- **Languages**: German and English (`src/i18n.ts`). The app follows the browser language; the choice in the menu
+  overrides it.
 - **Data**: stamp positions come from OpenStreetMap (ODbL) and are bundled. Stamp 69 has a summer and a winter
   position. Special stamps (Sonderstempel) are not included.
 - **Routes**: `src/tour.ts` finds the shortest visiting order (up to 15 stamps). Walking distances between all stamps
@@ -31,11 +31,11 @@ installation over **HTTPS** (`localhost` is exempt).
   precomputed distances. Only new or moved stamps are computed. Delete `.cache/brouter` first to use fresh map data,
   about once or twice a year.
 - **Storage**: collected stamps and the current route are kept in the browser's `localStorage`, per device.
-  Use "Save backup" in the list to move or protect them. "Import list" marks stamps as collected from a pasted list of
-  their numbers (`1, 2, 17`), for example from another app.
+  Use "Save backup" in the menu to move or protect them. "Import stamp numbers" marks stamps as collected from a pasted list of
+  their numbers (`1, 2, 15-17`), for example from another app.
 - **App updates**: a new version is downloaded in the background and offered in a banner; it starts only when the user
   taps "Update" or after the app has been closed completely (`src/update.ts`). The app looks for one on launch, when it
-  returns to the foreground (at most hourly), and on "Check for updates" at the bottom of the list.
+  returns to the foreground (at most hourly), and on "Check for updates" in the menu.
 - **Offline**: the app, your stamps and the current route work offline. Map tiles are available offline only where
   you have viewed them before, because the tile providers do not allow bulk downloads.
 

@@ -53,15 +53,18 @@ export function parseBackup(text: string): Collected {
   return Object.fromEntries(valid) as Collected
 }
 
-/** Reads stamp numbers from a pasted list like "1, 2, 17". Whatever is not a stamp number ends up in `unknown`. */
+/** Reads stamp numbers from a pasted list like "1, 2, 15-17". Whatever is not a stamp number ends up in `unknown`. */
 export function parseStampList(text: string): { nums: number[]; unknown: string[] } {
   const nums = new Set<number>()
   const unknown = new Set<string>()
   for (const entry of text.split(/[,;\n]/).map((e) => e.trim()).filter(Boolean)) {
     // Numbers may also be separated by spaces only. Other entries stay whole, so that "3 May" does not count as stamp 3.
-    for (const part of /^[\d\s]+$/.test(entry) ? entry.split(/\s+/) : [entry]) {
-      const num = /^\d+$/.test(part) ? Number(part) : NaN
-      if (stamps.some((s) => s.num === num)) nums.add(num)
+    const tight = entry.replace(/(\d)\s*[-–]\s*(?=\d)/g, '$1-') // "15 – 17" is one range
+    for (const part of /^[\d\s-]+$/.test(tight) ? tight.split(/\s+/) : [entry]) {
+      const range = part.match(/^(\d+)(?:-(\d+))?$/)
+      const from = Number(range?.[1])
+      const to = Number(range?.[2] ?? range?.[1])
+      if (from >= 1 && from <= to && to <= TOTAL) for (let num = from; num <= to; num++) nums.add(num)
       else unknown.add(part)
     }
   }

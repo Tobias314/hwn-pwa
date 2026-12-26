@@ -143,8 +143,12 @@ describe('parseStampList', () => {
     expect(parseStampList(' 1, 2,17,\n069; 222 3\t4\r\n2,')).toEqual({ nums: [1, 2, 17, 69, 222, 3, 4], unknown: [] })
     expect(parseStampList(' \n')).toEqual({ nums: [], unknown: [] })
   })
+  it('reads ranges', () => {
+    expect(parseStampList('1-3, 15 – 17\n5 7-8 220-222')).toEqual({ nums: [1, 2, 3, 15, 16, 17, 5, 7, 8, 220, 221, 222], unknown: [] })
+    expect(parseStampList('9-5, 220-230, 0-3, 2024-05-01, 4-')).toEqual({ nums: [], unknown: ['9-5', '220-230', '0-3', '2024-05-01', '4-'] })
+  })
   it('reports what is not a stamp number instead of guessing', () => {
-    expect(parseStampList('0, 5, 223, 3 May, 1-4, 1.5')).toEqual({ nums: [5], unknown: ['0', '223', '3 May', '1-4', '1.5'] })
+    expect(parseStampList('0, 5, 223, 3 May, 1.5')).toEqual({ nums: [5], unknown: ['0', '223', '3 May', '1.5'] })
   })
 })
 

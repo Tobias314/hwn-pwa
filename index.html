@@ -11,6 +11,9 @@
   </head>
   <body>
     <header id="bar">
+      <button id="open-menu" class="plain icon" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
       <div id="score" role="status"></div>
       <div id="filter" class="segments" role="group" aria-label="Show on map"></div>
       <button id="open-list" class="plain">List</button>
@@ -35,33 +38,41 @@
     </div>
     <section id="panel" aria-label="Selection and route"></section>
     <div id="toast" role="alert" popover="manual"></div>
+    <dialog id="menu" aria-labelledby="menu-title">
+      <div class="menu-head">
+        <h2 id="menu-title"></h2>
+        <button id="close-menu" class="plain icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <button id="open-import" class="item"></button>
+      <button id="backup" class="item"></button>
+      <button id="restore" class="item"></button>
+      <input id="restore-file" type="file" accept="application/json,.json" hidden />
+      <button id="menu-share" class="item"></button>
+      <label class="item">
+        <span id="language-label"></span>
+        <select id="language">
+          <option value="de" lang="de">Deutsch</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </label>
+      <button id="check-update" class="item"></button>
+      <p id="version" class="quiet"></p>
+      <p id="notice" class="quiet"></p>
+    </dialog>
     <dialog id="list" aria-label="All stamps">
       <div class="list-head">
         <input id="search" type="search" placeholder="Search by name or number" aria-label="Search stamps" />
         <button id="close-list" class="plain">Done</button>
       </div>
       <ul id="rows"></ul>
-      <div class="list-foot">
-        <button id="backup" class="plain">Save backup</button>
-        <button id="restore" class="plain">Restore backup</button>
-        <button id="open-import" class="plain">Import list</button>
-        <select id="language" aria-label="Language / Sprache">
-          <option value="de" lang="de">Deutsch</option>
-          <option value="en" lang="en">English</option>
-        </select>
-        <input id="restore-file" type="file" accept="application/json,.json" hidden />
-      </div>
-      <div class="list-version">
-        <span id="version" class="quiet"></span>
-        <button id="check-update" class="plain"></button>
-      </div>
-      <p id="notice" class="quiet"></p>
     </dialog>
     <dialog id="import" aria-labelledby="import-title">
       <form id="import-form">
         <h2 id="import-title"></h2>
         <p id="import-hint" class="quiet"></p>
-        <textarea id="import-text" rows="5" aria-labelledby="import-title" aria-describedby="import-hint" placeholder="1, 2, 17, 69" autocomplete="off" spellcheck="false"></textarea>
+        <textarea id="import-text" rows="5" aria-labelledby="import-title" aria-describedby="import-hint" placeholder="1, 2, 15-17, 69" autocomplete="off" spellcheck="false"></textarea>
         <p id="import-status" role="status"></p>
         <div class="actions">
           <button id="import-cancel" type="button"></button>
