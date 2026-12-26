@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { climb, distance, hikingHours, type Coord } from './geo'
 import { findTour, solveOrder, tourLegs } from './tour'
 import { locateOnRoute, planRoute, reverseRoute, rotateLoop, toGpx, type Route } from './route'
+import { BakedRoutes } from './baked'
 import stamps from './data/stamps.json'
 import { parseStampList } from './store'
 
@@ -130,7 +131,7 @@ describe('planRoute', () => {
     })
     vi.stubGlobal('fetch', fetched)
     const pts = [0, 3, 1, 2].map((k) => ({ id: String(k), lat: 51.8 + k * 0.01, lon: 10.6 }))
-    const r = await planRoute(pts, { round: false, fixedStart: true, profile: 'shortest' }, new AbortController().signal, () => {})
+    const r = await planRoute(pts, { round: false, fixedStart: true, profile: 'shortest' }, new BakedRoutes(), new AbortController().signal, () => {})
     expect(r.stops.map((s) => s.id)).toEqual(['0', '1', '2', '3'])
     expect(r.stops.at(-1)!.at).toBeCloseTo(r.length)
     expect(fetched).toHaveBeenCalledTimes(3)

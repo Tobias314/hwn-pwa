@@ -2,6 +2,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import './style.css'
 import { distance, hikingHours, type LatLon } from './geo'
+import { baked, loadBaked } from './baked'
 import { RoutingError, type Profile } from './brouter'
 import { locateOnRoute, planRoute, reverseRoute, rotateLoop, toGpx, type Route, type Stop } from './route'
 import { lang, setLang, t, type Lang } from './i18n'
@@ -264,7 +265,10 @@ async function plan() {
   const points: Stop[] = [...selected].map((id) => ({ id, lat: stampById.get(id)!.lat, lon: stampById.get(id)!.lon }))
   if (startPoint) points.unshift({ id: null, ...startPoint })
   try {
-    const route = await planRoute(points, { round, fixedStart: !!startPoint, profile }, run.signal, (n) => {
+    // Usually long done. On a slow connection, asking the server beats waiting for the whole file.
+    await Promise.race([loadBaked(), new Promise((r) => setTimeout(r, 4000))])
+    if (planning !== run) return
+    const route = await planRoute(points, { round, fixedStart: !!startPoint, profile }, baked, run.signal, (n) => {
       if (planning !== run) return
       legsLoaded = n
       renderPanel()
@@ -801,6 +805,7 @@ if (saved.following) {
   startLocating()
   void keepAwake()
 }
+void loadBaked()
 void watchForUpdates(() => {
   updateReady = true
   updateDismissed = false

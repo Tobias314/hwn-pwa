@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "update-stamps": "node scripts/update-stamps.mjs"
+    "update-stamps": "node scripts/update-stamps.mjs",
+    "update-routes": "node scripts/update-routes.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4"

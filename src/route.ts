@@ -1,5 +1,6 @@
 import { climb, distance, projectOnSegment, toLatLon, type Coord, type LatLon } from './geo'
-import { fetchLegs, type Profile } from './brouter'
+import { fetchLegs, RoutingError, type Leg, type Profile } from './brouter'
+import type { BakedRoutes } from './baked'
 import { findTour, tourLegs } from './tour'
 
 export interface Stop extends LatLon {
@@ -31,20 +32,27 @@ function assemble(coords: Coord[], stops: Route['stops'], rest: Pick<Route, 'rou
 export async function planRoute(
   points: Stop[],
   opts: { round: boolean; fixedStart: boolean; profile: Profile },
+  baked: BakedRoutes,
   signal: AbortSignal,
   onProgress: (legsDone: number) => void,
 ): Promise<Route> {
   let done = 0
-  const load = (legs: [number, number][]) =>
-    fetchLegs(legs.map(([a, b]) => [points[a], points[b]]), opts.profile, signal, () => onProgress(++done))
+  const load = async (pairs: [number, number][]): Promise<Leg[]> => {
+    const legs = pairs.map(([a, b]) => baked.leg(points[a], points[b], opts.profile))
+    const missing = pairs.filter((_, i) => !legs[i]).map(([a, b]): [Stop, Stop] => [points[a], points[b]])
+    const fetched = await fetchLegs(missing, opts.profile, signal, () => onProgress(++done))
+    return legs.map((leg) => leg ?? fetched.shift()!)
+  }
 
   const { order, optimal } = await findTour(
     points.length,
     (a, b) => distance(points[a], points[b]),
     async (legs) => (await load(legs)).map((l) => l.length),
     opts,
+    undefined,
+    (a, b) => baked.distance(points[a], points[b], opts.profile),
   )
-  const legs = await load(tourLegs(order, opts.round)) // all cached by now
+  const legs = await load(tourLegs(order, opts.round)) // baked, cached, or fetched now if only the distance was baked
 
   const coords: Coord[] = []
   const starts: number[] = []
@@ -52,8 +60,9 @@ export async function planRoute(
     starts.push(coords.length)
     coords.push(...leg.coords)
   }
+  if (!coords.length) throw new RoutingError('noRoute') // all points are the same place
   const route = assemble(coords, [], { round: opts.round, profile: opts.profile, optimal })
-  route.stops = order.map((p, i) => ({ ...points[p], at: i < starts.length ? route.cum[starts[i]] : route.length }))
+  route.stops = order.map((p, i) => ({ ...points[p], at: route.cum[starts[i]] ?? route.length }))
   return route
 }
 

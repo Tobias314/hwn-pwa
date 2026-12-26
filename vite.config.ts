@@ -28,7 +28,8 @@ export default defineConfig({
       },
       workbox: {
         clientsClaim: true, // cache map tiles from the first visit on
-        globPatterns: ['**/*.{js,css,html,svg,png,enc}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,enc,bin}'],
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         runtimeCaching: [
           {
             // Only tiles that were actually viewed; both providers forbid bulk downloads.

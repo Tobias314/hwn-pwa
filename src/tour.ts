@@ -62,7 +62,7 @@ export function tourLegs(order: number[], round: boolean): [number, number][] {
  *
  * Unknown legs count as their straight-line distance, which walking cannot beat. We solve, look up the
  * real length of the legs that tour uses, and repeat. Once the best tour consists of known legs only,
- * no other order can be shorter. If the lookup budget runs out first, the best tour seen is returned.
+ * no other order can be shorter. Distances that `exact` provides need no lookup. If the lookup budget runs out first, the best tour seen is returned.
  */
 export async function findTour(
   n: number,
@@ -70,16 +70,18 @@ export async function findTour(
   lookup: (legs: [number, number][]) => Promise<number[]>,
   options: TourOptions,
   budget = 40,
+  exact: (a: number, b: number) => number | undefined = () => undefined,
 ): Promise<{ order: number[]; optimal: boolean }> {
   const known = new Map<string, number>()
   const key = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`)
-  const cost = (a: number, b: number) => known.get(key(a, b)) ?? lowerBound(a, b)
+  const real = (a: number, b: number) => known.get(key(a, b)) ?? exact(a, b)
+  const cost = (a: number, b: number) => real(a, b) ?? lowerBound(a, b)
   let best: { order: number[]; length: number } | undefined
 
   for (;;) {
     const order = solveOrder(n, cost, options)
     const legs = tourLegs(order, options.round)
-    const missing = [...new Map(legs.filter(([a, b]) => !known.has(key(a, b))).map((l) => [key(...l), l])).values()]
+    const missing = [...new Map(legs.filter(([a, b]) => real(a, b) === undefined).map((l) => [key(...l), l])).values()]
     if (missing.length === 0) return { order, optimal: true }
     if (best && known.size + missing.length > budget) return { order: best.order, optimal: false }
     const lengths = await lookup(missing)
