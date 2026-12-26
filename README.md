@@ -26,6 +26,9 @@ installation over **HTTPS** (`localhost` is exempt).
   coordinates of the chosen points. `src/tour.ts` finds the shortest visiting order (up to 15 stamps).
 - **Storage**: collected stamps and the current route are kept in the browser's `localStorage`, per device.
   Use "Save backup" in the list to move or protect them.
+- **App updates**: a new version is downloaded in the background and offered in a banner; it starts only when the user
+  taps "Update" or after the app has been closed completely (`src/update.ts`). The app looks for one on launch, when it
+  returns to the foreground (at most hourly), and on "Check for updates" at the bottom of the list.
 - **Offline**: the app, your stamps and the current route work offline. Map tiles are available offline only where
   you have viewed them before, because the tile providers do not allow bulk downloads.
 

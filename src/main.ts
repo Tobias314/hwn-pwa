@@ -6,6 +6,7 @@ import { RoutingError, type Profile } from './brouter'
 import { locateOnRoute, planRoute, reverseRoute, rotateLoop, toGpx, type Route, type Stop } from './route'
 import { lang, setLang, t, type Lang } from './i18n'
 import { load, parseBackup, save, stampById, stamps, TOTAL, type Stamp } from './store'
+import { applyUpdate, buildTime, checkForUpdate, watchForUpdates } from './update'
 
 const MAX_STOPS = 15
 const NEAR_STAMP = 60 // m
@@ -661,6 +662,47 @@ $<HTMLInputElement>('restore-file').onchange = async (e) => {
   input.value = ''
 }
 
+// ---------- updates ----------
+
+let updateReady = false
+let updateDismissed = false
+let checkingUpdate = false
+
+function renderUpdate() {
+  $('update').hidden = !updateReady || updateDismissed
+  $('update-text').textContent = t.updateReady
+  $('update-now').textContent = t.updateNow
+  $('update-later').textContent = t.updateLater
+  $('version').textContent = t.version(buildTime.toLocaleString(lang === 'de' ? 'de' : undefined, { dateStyle: 'medium', timeStyle: 'short' }))
+  const check = $<HTMLButtonElement>('check-update')
+  check.textContent = checkingUpdate ? t.checkingUpdate : updateReady ? t.updateNow : t.checkUpdate
+  check.disabled = checkingUpdate
+}
+
+$('update-now').onclick = () => void applyUpdate()
+$('update-later').onclick = () => {
+  updateDismissed = true // until the next version or launch; the list still offers it
+  renderUpdate()
+}
+$('check-update').onclick = async () => {
+  if (updateReady) return applyUpdate()
+  checkingUpdate = true
+  renderUpdate()
+  const result = await checkForUpdate().catch(() => 'failed' as const)
+  checkingUpdate = false
+  if (result === 'available') updateReady = true
+  renderUpdate()
+  toast(
+    {
+      available: t.updateReady,
+      current: t.updateCurrent,
+      offline: t.updateOffline,
+      failed: t.updateFailed,
+      unsupported: t.updateUnsupported,
+    }[result],
+  )
+}
+
 // ---------- language ----------
 
 /** Texts outside the parts that render() rebuilds. */
@@ -687,6 +729,7 @@ function applyLanguage() {
     el('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener', textContent: t.osmCredit }),
   )
   renderMapControls()
+  renderUpdate()
 }
 
 $('language').onchange = () => {
@@ -720,3 +763,8 @@ if (saved.following) {
   startLocating()
   void keepAwake()
 }
+void watchForUpdates(() => {
+  updateReady = true
+  updateDismissed = false
+  renderUpdate()
+})

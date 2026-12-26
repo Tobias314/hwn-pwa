@@ -6,11 +6,12 @@ const password = process.env.SITE_PASSWORD
 
 export default defineConfig({
   base: './', // works from any sub-path, e.g. GitHub Pages
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     password ? passwordGate(password) : null,
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'script-defer', // plain registration: never reloads the page mid-hike
+      registerType: 'prompt', // src/update.ts asks before switching versions: never reloads the page mid-hike
+      injectRegister: 'script-defer', // plain registration, because the password gate needs a single script
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Stempelrunde',
@@ -26,6 +27,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        clientsClaim: true, // cache map tiles from the first visit on
         globPatterns: ['**/*.{js,css,html,svg,png,enc}'],
         runtimeCaching: [
           {

@@ -17,6 +17,11 @@
     </header>
     <main id="map" aria-label="Map of stamp locations"></main>
     <div id="tools">
+      <div id="update" role="status" hidden>
+        <span id="update-text"></span>
+        <button id="update-later" class="plain"></button>
+        <button id="update-now" class="primary"></button>
+      </div>
       <button id="share">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
@@ -44,6 +49,10 @@
           <option value="en" lang="en">English</option>
         </select>
         <input id="restore-file" type="file" accept="application/json,.json" hidden />
+      </div>
+      <div class="list-version">
+        <span id="version" class="quiet"></span>
+        <button id="check-update" class="plain"></button>
       </div>
       <p id="notice" class="quiet"></p>
     </dialog>

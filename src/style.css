@@ -44,9 +44,15 @@ button:disabled { opacity: 0.6; cursor: default; }
 
 #map { flex: 1; min-height: 0; z-index: 0; background: #dfe5d6; }
 #tools { position: relative; height: 0; z-index: 2; }
-#tools button { position: absolute; right: 12px; bottom: 12px; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; background: var(--paper); box-shadow: 0 1px 5px #0006; }
+#tools > button { position: absolute; right: 12px; bottom: 12px; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; background: var(--paper); box-shadow: 0 1px 5px #0006; }
 #tools #share { bottom: 70px; }
-#tools button[aria-pressed='true'] { color: light-dark(#1668c9, #8ec1ff); }
+#tools > button[aria-pressed='true'] { color: light-dark(#1668c9, #8ec1ff); }
+
+#update {
+  position: absolute; left: 12px; right: 72px; bottom: 12px; max-width: 500px; padding: 8px 8px 8px 14px; border-radius: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; background: var(--paper); box-shadow: 0 1px 5px #0006;
+}
+#update-text { flex: 1 1 auto; }
 
 #panel {
   display: flex; flex-direction: column; gap: 10px; max-height: 48dvh; overflow-y: auto; z-index: 1;
@@ -86,6 +92,8 @@ button:disabled { opacity: 0.6; cursor: default; }
 #notice { padding: 0 14px calc(10px + env(safe-area-inset-bottom)); font-size: 0.8rem; }
 .list-foot { padding-bottom: 4px; border-top: 1px solid var(--line); }
 #search { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; min-height: 44px; color: inherit; background: var(--fill); border: 1px solid var(--line); border-radius: 8px; }
+.list-version { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 0 14px; }
+.list-version .plain { font-size: 0.95rem; padding: 8px 6px; }
 .list-foot { gap: 2px; }
 .list-foot .plain { font-size: 0.95rem; padding: 8px 6px; }
 #language { margin-left: auto; min-width: 0; font: inherit; min-height: 44px; padding: 0 8px; color: inherit; background: var(--fill); border: 1px solid var(--line); border-radius: 8px; }
@@ -117,5 +125,6 @@ button:disabled { opacity: 0.6; cursor: default; }
   .segments button { padding: 4px 7px; font-size: 0.85rem; }
 }
 @media (min-width: 800px) {
+  #update { left: 412px; }
   #panel { position: fixed; left: 16px; top: 76px; width: 380px; max-height: calc(100dvh - 100px); border: 0; border-radius: 12px; box-shadow: 0 2px 14px #0005; }
 }
